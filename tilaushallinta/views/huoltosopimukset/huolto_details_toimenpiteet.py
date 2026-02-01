@@ -32,7 +32,7 @@ def toimenpiteet_form_to_dict(request):
     :rtype: dict
     """
     toimenpiteet = {}
-    for key, value in request.POST.iteritems():
+    for key, value in request.POST.items():
         if '-' not in key:
             continue
 

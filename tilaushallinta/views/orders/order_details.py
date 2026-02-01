@@ -57,7 +57,7 @@ def raportit_form_to_dict(request):
     :rtype: dict
     """
     raportit = {}
-    for key, value in request.POST.iteritems():
+    for key, value in request.POST.items():
         if '-' not in key:
             continue
 
