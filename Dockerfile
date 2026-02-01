@@ -5,6 +5,9 @@ MAINTAINER Esa Varemo <esa@kuivanto.fi>
 
 EXPOSE 6544
 
+# Install uv from official image
+COPY --from=ghcr.io/astral-sh/uv:latest /uv /uvx /bin/
+
 WORKDIR /
 
 ADD . /tilaushallinta
@@ -14,7 +17,7 @@ RUN addgroup -S tilausapp && \
     adduser -G tilausapp -S tilausapp && \
     chown tilausapp:tilausapp /tilaushallinta && \
     apk add gcc python3-dev libffi-dev musl-dev mariadb-dev mariadb-connector-c && \
-    pip install -e .
+    uv pip install --system -e .
 
 USER tilausapp
 CMD ["pserve", "development_mysql.ini"]
