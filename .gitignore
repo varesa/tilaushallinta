@@ -14,3 +14,5 @@ dbschema
 auth_token
 venv
 *.sql
+.planning
+.claude
