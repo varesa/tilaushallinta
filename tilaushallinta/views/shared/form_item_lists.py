@@ -10,7 +10,7 @@ from tilaushallinta.views.shared.utils import string_to_float_or_zero
 
 def form_to_dict(request):
     d = {}
-    for key, value in request.POST.iteritems():
+    for key, value in request.POST.items():
         if '-' not in key:
             continue
 
