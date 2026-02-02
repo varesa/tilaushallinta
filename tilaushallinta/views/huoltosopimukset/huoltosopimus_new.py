@@ -7,7 +7,6 @@
 
 import datetime
 
-from pyramid.security import authenticated_userid
 from pyramid.view import view_config
 from pyramid.response import Response
 from pyramid.httpexceptions import HTTPFound
@@ -27,7 +26,7 @@ def view_huoltosopimus_new(request):
     :return: Dictionary to renderer
     """
 
-    userid = authenticated_userid(request)
+    userid = request.authenticated_userid
     user = DBSession.query(User).filter_by(email=userid).first()
 
     mandatory = False if user.admin else True
