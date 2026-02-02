@@ -1,7 +1,6 @@
-# libmariadb3 on debian is too old, see https://bugs.debian.org/cgi-bin/bugreport.cgi?bug=962597
-FROM python:3.8-alpine
+FROM python:3.12-slim
 
-MAINTAINER Esa Varemo <esa@kuivanto.fi>
+LABEL maintainer="Esa Varemo <esa@kuivanto.fi>"
 
 EXPOSE 6544
 
@@ -13,10 +12,16 @@ WORKDIR /
 ADD . /tilaushallinta
 WORKDIR /tilaushallinta
 
-RUN addgroup -S tilausapp && \
-    adduser -G tilausapp -S tilausapp && \
+RUN groupadd -r tilausapp && useradd -r -g tilausapp tilausapp && \
     chown tilausapp:tilausapp /tilaushallinta && \
-    apk add gcc python3-dev libffi-dev musl-dev mariadb-dev mariadb-connector-c && \
+    apt-get update && \
+    apt-get install -y --no-install-recommends \
+        gcc \
+        python3-dev \
+        libffi-dev \
+        default-libmysqlclient-dev \
+        pkg-config && \
+    rm -rf /var/lib/apt/lists/* && \
     uv pip install --system -e .
 
 USER tilausapp

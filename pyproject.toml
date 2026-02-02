@@ -7,7 +7,7 @@ name = "tilaushallinta"
 version = "0.0"
 description = "tilaushallinta"
 readme = "README.txt"
-requires-python = ">=3.8"
+requires-python = ">=3.12"
 keywords = ["web", "wsgi", "bfg", "pylons", "pyramid"]
 classifiers = [
     "Programming Language :: Python",
