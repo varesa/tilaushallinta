@@ -6,6 +6,7 @@ Entities are created via HTTP POST where possible.
 """
 
 import pytest
+from sqlalchemy import select
 
 from tilaushallinta.models import Tilaaja, Kohde, Huoltosopimus
 
@@ -48,9 +49,9 @@ class TestTilaajat:
         assert response.status_code == 302
 
         # Get the tilaaja from database
-        tilaaja = dbsession.query(Tilaaja).filter_by(
+        tilaaja = dbsession.scalars(select(Tilaaja).filter_by(
             nimi=f'Entity Test Tilaaja {suffix}'
-        ).first()
+        )).first()
         assert tilaaja is not None
         return tilaaja
 
@@ -167,9 +168,9 @@ class TestKohteet:
         assert response.status_code == 302
 
         # Get the kohde from database
-        kohde = dbsession.query(Kohde).filter_by(
+        kohde = dbsession.scalars(select(Kohde).filter_by(
             nimi=f'Entity Test Kohde {suffix}'
-        ).first()
+        )).first()
         assert kohde is not None
         return kohde
 
@@ -220,9 +221,9 @@ class TestKohteet:
         self._create_kohde_via_order(authenticated_testapp, dbsession, 'FILTER')
 
         # Get the tilaaja we created
-        tilaaja = dbsession.query(Tilaaja).filter_by(
+        tilaaja = dbsession.scalars(select(Tilaaja).filter_by(
             nimi='Temp Tilaaja for Kohde FILTER'
-        ).first()
+        )).first()
         assert tilaaja is not None
 
         # Get kohteet filtered by tilaaja
@@ -281,9 +282,9 @@ class TestHuoltosopimukset:
         assert '/texts/sopimus_luotu' in response.location
 
         # Get the created huoltosopimus from database
-        sopimus = dbsession.query(Huoltosopimus).filter(
+        sopimus = dbsession.scalars(select(Huoltosopimus).filter(
             Huoltosopimus.tilaaja.has(nimi=f'Huoltosop Tilaaja {suffix}')
-        ).first()
+        )).first()
         assert sopimus is not None, f"Huoltosopimus with tilaaja 'Huoltosop Tilaaja {suffix}' should exist"
         return sopimus
 
@@ -345,9 +346,9 @@ class TestHuoltosopimukset:
         assert '/texts/sopimus_luotu' in response.location
 
         # Verify the sopimus
-        sopimus = dbsession.query(Huoltosopimus).filter(
+        sopimus = dbsession.scalars(select(Huoltosopimus).filter(
             Huoltosopimus.tilaaja.has(nimi='TK Tilaaja')
-        ).first()
+        )).first()
         assert sopimus is not None
         assert sopimus.tyyppi_tk is True
         # tk_interval_months is stored as float in database but submitted as string
@@ -401,9 +402,9 @@ class TestHuoltosopimukset:
         assert response.status_code == 302
 
         # Get the sopimus
-        sopimus = dbsession.query(Huoltosopimus).filter(
+        sopimus = dbsession.scalars(select(Huoltosopimus).filter(
             Huoltosopimus.tilaaja.has(nimi='View Details Tilaaja')
-        ).first()
+        )).first()
         assert sopimus is not None
         sopimus_id = sopimus.id
 

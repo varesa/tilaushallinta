@@ -9,6 +9,7 @@ import json
 import re
 
 import pytest
+from sqlalchemy import select
 
 from tilaushallinta.models import Tilaus
 
@@ -250,7 +251,7 @@ class TestOrderDetails:
         assert response.status_code == 302
 
         # Query database to find the order ID
-        order = dbsession.query(Tilaus).filter_by(viitenumero=viitenumero).first()
+        order = dbsession.scalars(select(Tilaus).filter_by(viitenumero=viitenumero)).first()
         assert order is not None, f"Order with viitenumero={viitenumero} should exist"
         return order.id
 
@@ -350,7 +351,7 @@ class TestOrderStateTransitions:
         assert response.status_code == 302
 
         # Query database to find the order ID
-        order = dbsession.query(Tilaus).filter_by(viitenumero=viitenumero).first()
+        order = dbsession.scalars(select(Tilaus).filter_by(viitenumero=viitenumero)).first()
         assert order is not None, f"Order with viitenumero={viitenumero} should exist"
         return order.id
 
