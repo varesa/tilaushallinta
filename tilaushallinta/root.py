@@ -5,14 +5,14 @@
 # Copyright Esa Varemo 2014-2016
 #
 
-from pyramid.security import Allow, Authenticated, Everyone
+from pyramid.authorization import Allow, Authenticated, Everyone
 
 
-class Root(object):
+class Root:
     __acl__ = [
         (Allow, Everyone,       'open'),
         (Allow, Authenticated,  'authenticated'),
-        (Allow, 'g:admin',      'admin')
+        (Allow, 'group:admin',  'admin'),
     ]
 
     def __init__(self, request):

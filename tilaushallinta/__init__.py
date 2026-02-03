@@ -9,8 +9,6 @@ import string
 import random
 
 from pyramid.config import Configurator
-from pyramid.authentication import AuthTktAuthenticationPolicy
-from pyramid.authorization import ACLAuthorizationPolicy
 
 from sqlalchemy import engine_from_config
 
@@ -22,7 +20,7 @@ from .models import (
 import db_env
 
 from .root import Root
-from .security import get_user_groups
+from .security import SecurityPolicy
 from .views.login_management import view_login
 from .routes import configure_routes
 
@@ -48,13 +46,11 @@ def main(global_config, **settings):
             token_file.write(new_token)
             token = new_token
 
-    authn_policy = AuthTktAuthenticationPolicy(secret=token, callback=get_user_groups, hashalg='sha512')
-    authz_policy = ACLAuthorizationPolicy()
-
     config = Configurator(settings=settings, root_factory=Root)
     config.include('pyramid_chameleon')
-    config.set_authentication_policy(authn_policy)
-    config.set_authorization_policy(authz_policy)
+
+    # New unified security policy (Pyramid 2.0)
+    config.set_security_policy(SecurityPolicy(secret=token))
 
     config.set_default_permission("authenticated")
 
