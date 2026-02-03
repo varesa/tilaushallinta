@@ -9,6 +9,8 @@ from pyramid.authentication import AuthTktCookieHelper
 from pyramid.authorization import ACLHelper, Authenticated, Everyone
 from pyramid.request import RequestLocalCache
 
+from sqlalchemy import select
+
 from .models import DBSession, User
 
 
@@ -32,7 +34,7 @@ class SecurityPolicy:
         if identity is None:
             return None
         userid = identity['userid']  # This is the email
-        user = DBSession.query(User).filter_by(email=userid).first()
+        user = DBSession.scalars(select(User).filter_by(email=userid)).first()
         return user
 
     def identity(self, request):

@@ -10,6 +10,8 @@ import os
 
 from pyramid.view import view_config
 
+from sqlalchemy import select
+
 from tilaushallinta.models import DBSession, Tilaaja, Kohde
 
 
@@ -58,11 +60,11 @@ def view_admin_anonymize(request):
             for line in data.readlines():
                 arr.append(line.split('|'))
 
-        for tilaaja in DBSession.query(Tilaaja).all():
+        for tilaaja in DBSession.scalars(select(Tilaaja)).all():
             data = random.choice(arr)
             anonymize_entity(tilaaja, data)
 
-        for kohde in DBSession.query(Kohde).all():
+        for kohde in DBSession.scalars(select(Kohde)).all():
             data = random.choice(arr)
             anonymize_entity(kohde, data)
             kohde.slaskutus = ""

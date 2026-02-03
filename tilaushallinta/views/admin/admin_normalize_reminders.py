@@ -2,6 +2,8 @@ from pyramid.view import view_config
 from pyramid.httpexceptions import HTTPFound
 from datetime import date, timedelta
 
+from sqlalchemy import select
+
 from tilaushallinta.models import DBSession, Huolto, Huoltosopimus
 
 
@@ -10,7 +12,7 @@ NORMALIZE_THRESHOLD = 200
 
 @view_config(route_name='admin_normalize_reminders')
 def view_admin_normalize_reminders(request):
-    contracts = DBSession.query(Huoltosopimus).all()
+    contracts = DBSession.scalars(select(Huoltosopimus)).all()
 
     for contract in contracts:
         """:type contract: Huoltosopimus"""

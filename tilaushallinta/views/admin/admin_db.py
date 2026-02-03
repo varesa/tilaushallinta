@@ -7,7 +7,7 @@
 from pyramid.view import view_config
 from pyramid.response import Response
 
-from sqlalchemy import Table
+from sqlalchemy import select as sa_select, func, Table
 from sqlalchemy.exc import NoSuchTableError
 
 from tilaushallinta.models import Base, DBSession
@@ -16,9 +16,10 @@ from tilaushallinta.models import Base, DBSession
 @view_config(route_name='admin_db', renderer='tilaushallinta.templates:admin/admin_db_database.pt')
 def view_admin_db(request):
     models = []
-    for table in Base.metadata.tables.keys():
-        count = DBSession.execute(Table(table, Base.metadata, autoload=True).count()).scalar()
-        models.append({'name': table, 'count': count})
+    for table_name in Base.metadata.tables.keys():
+        table_obj = Table(table_name, Base.metadata, autoload_with=DBSession.get_bind())
+        count = DBSession.execute(sa_select(func.count()).select_from(table_obj)).scalar()
+        models.append({'name': table_name, 'count': count})
     return {'models': models}
 
 
@@ -27,7 +28,7 @@ def view_admin_db_model(request):
     try:
         model = request.matchdict['name']
 
-        table = Table(model, Base.metadata, autoload=True)
+        table = Table(model, Base.metadata, autoload_with=DBSession.get_bind())
         select = table.select()
 
         rows = DBSession.execute(select).fetchall()
@@ -43,8 +44,8 @@ def view_admin_db_row(request):
         model = request.matchdict['name']
         id = request.matchdict['id']
 
-        table = Table(model, Base.metadata, autoload=True)
-        select = table.select('id='+id)
+        table = Table(model, Base.metadata, autoload_with=DBSession.get_bind())
+        select = table.select().where(table.c.id == int(id))
 
         rows = DBSession.execute(select).fetchall()
 

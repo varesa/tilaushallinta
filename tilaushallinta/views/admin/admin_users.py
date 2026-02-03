@@ -6,6 +6,7 @@
 
 from pyramid.view import view_config
 from pyramid.httpexceptions import HTTPFound
+from sqlalchemy import select
 from tilaushallinta.models import DBSession, User
 from datetime import datetime
 
@@ -14,7 +15,7 @@ from tilaushallinta.models.tilaaja import Tilaaja
 
 @view_config(route_name='admin_users', renderer='tilaushallinta.templates:admin/admin_users.pt')
 def view_admin_users(request):
-    users = DBSession.query(User).order_by(User.id.desc()).all()
+    users = DBSession.scalars(select(User).order_by(User.id.desc())).all()
 
     latest = []
     lastid = None
@@ -73,7 +74,7 @@ def view_admin_users_new(request):
 
 @view_config(route_name='admin_users_edit', renderer='tilaushallinta.templates:admin/admin_users_edit.pt')
 def view_admin_users_edit(request):
-    user = DBSession.query(User).filter_by(id=request.matchdict['id']).first()
+    user = DBSession.scalars(select(User).filter_by(id=request.matchdict['id'])).first()
 
     if len(request.POST):
         user.name = request.POST['name']
@@ -81,7 +82,7 @@ def view_admin_users_edit(request):
         if request.POST['password'] != '1231231234':
             user.set_password(request.POST['password'])
         if request.POST['client_id']:
-            user.tilaaja = DBSession.query(Tilaaja).filter_by(id=int(request.POST['client_id'])).first()
+            user.tilaaja = DBSession.scalars(select(Tilaaja).filter_by(id=int(request.POST['client_id']))).first()
 
     locked = True if user.email == "admin" else False
     return {'user': user, 'locked': locked}

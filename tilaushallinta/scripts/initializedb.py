@@ -10,7 +10,7 @@ import sys
 from datetime import datetime
 import transaction
 
-from sqlalchemy import engine_from_config
+from sqlalchemy import engine_from_config, select
 
 import db_env
 
@@ -56,33 +56,33 @@ def main(argv=sys.argv):
 
     with transaction.manager:
         # Create admin user if it doesn't exist
-        if DBSession.query(User).filter_by(name='admin').count() == 0:
+        if not DBSession.scalars(select(User).filter_by(name='admin')).first():
             admin = User(date=datetime.now(),
                          name='Admin', email='admin', admin=True)
             admin.set_password('adminpwd123')
             DBSession.add(admin)
 
         # Create base rates if they don't exist
-        if DBSession.query(Hintaluokka).count() == 0:
+        if not DBSession.scalars(select(Hintaluokka)).first():
             DBSession.add(Hintaluokka(hintaluokka=1, tunnit=1, matkat=1, muut=1))
             DBSession.add(Hintaluokka(hintaluokka=2, tunnit=2, matkat=2, muut=2))
             DBSession.add(Hintaluokka(hintaluokka=3, tunnit=3, matkat=3, muut=3))
 
-        if DBSession.query(HuoltoHintaluokka).count() == 0:
+        if not DBSession.scalars(select(HuoltoHintaluokka)).first():
             DBSession.add(HuoltoHintaluokka(hintaluokka=1, ek=1, ke=1, sy=1, tk=1))
             DBSession.add(HuoltoHintaluokka(hintaluokka=2, ek=2, ke=2, sy=2, tk=2))
             DBSession.add(HuoltoHintaluokka(hintaluokka=3, ek=3, ke=3, sy=3, tk=3))
 
-        if DBSession.query(LisatoimenpideHintaluokka).count() == 0:
+        if not DBSession.scalars(select(LisatoimenpideHintaluokka)).first():
             DBSession.add(LisatoimenpideHintaluokka(hintaluokka=1, tunnit=1, matkat=1, muut=1))
             DBSession.add(LisatoimenpideHintaluokka(hintaluokka=2, tunnit=2, matkat=2, muut=2))
             DBSession.add(LisatoimenpideHintaluokka(hintaluokka=3, tunnit=3, matkat=3, muut=3))
 
         # Set units for items that do not have them
-        for tavara in DBSession.query(Tavara).all():
+        for tavara in DBSession.scalars(select(Tavara)).all():
             if not tavara.yksikko or not len(tavara.yksikko):
                 tavara.yksikko = "kpl"
         
-        for huolto in DBSession.query(Huolto).all():
+        for huolto in DBSession.scalars(select(Huolto)).all():
             if not huolto.hintaluokka:
-                huolto.hintaluokka = DBSession.query(HuoltoHintaluokka).filter_by(hintaluokka=1).first()
+                huolto.hintaluokka = DBSession.scalars(select(HuoltoHintaluokka).filter_by(hintaluokka=1)).first()
