@@ -10,6 +10,8 @@ import datetime
 from pyramid.view import view_config
 from pyramid.response import Response
 
+from sqlalchemy import select
+
 from tilaushallinta.models import DBSession
 from tilaushallinta.models.huoltosopimus import Huoltosopimus
 
@@ -22,7 +24,7 @@ def update_perustiedot(request):
     update_kohde(request.POST)
 
     sopimus_id = request.matchdict['sopimus']
-    sopimus = DBSession.query(Huoltosopimus).filter_by(id=sopimus_id).first()
+    sopimus = DBSession.scalars(select(Huoltosopimus).filter_by(id=sopimus_id)).first()
     sopimus.tilaaja_id = request.POST['tilaaja_id']
 
 
@@ -32,7 +34,7 @@ def update_perustiedot(request):
 @view_config(route_name='huoltosopimus_details', renderer='tilaushallinta.templates:huoltosopimus/huoltosopimus_details.pt')
 def view_huoltosopimus_details(request):
     sopimus_id = request.matchdict['sopimus']
-    sopimus = DBSession.query(Huoltosopimus).filter_by(id=sopimus_id).first()
+    sopimus = DBSession.scalars(select(Huoltosopimus).filter_by(id=sopimus_id)).first()
     """:type: tilaushallinta.models.Huoltosopimus"""
 
     if 'data' in request.POST.keys():

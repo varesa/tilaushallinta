@@ -9,6 +9,8 @@ import datetime
 
 from pyramid.response import Response
 
+from sqlalchemy import select
+
 from tilaushallinta.models import DBSession
 from tilaushallinta.models.tilaaja import Tilaaja
 from tilaushallinta.models.kohde import Kohde
@@ -46,7 +48,7 @@ def get_tilaaja_from_r(request):
     :rtype: tilaushallinta.models.tilaaja.Tilaaja
     """
     if len(request.POST['tilaaja_id']):  # Reusing existing object
-        tilaaja = DBSession.query(Tilaaja).filter_by(id=int(request.POST['tilaaja_id'])).first()
+        tilaaja = DBSession.scalars(select(Tilaaja).filter_by(id=int(request.POST['tilaaja_id']))).first()
         if not tilaaja:
             return Response('Virhe ladatessa aikaisemman tilauksen tietoja')
         if request.POST['tilaaja_edit'] == '1':  # Edit existing object?
@@ -74,7 +76,7 @@ def get_kohde_from_r(request):
     :rtype: tilaushallinta.models.Kohde.Kohde
     """
     if len(request.POST['kohde_id']):  # Reusing existing object
-        kohde = DBSession.query(Kohde).filter_by(id=int(request.POST['kohde_id'])).first()
+        kohde = DBSession.scalars(select(Kohde).filter_by(id=int(request.POST['kohde_id']))).first()
         if not kohde:
             return Response('Virhe ladatessa aikaisemman tilauksen tietoja')
         if request.POST['kohde_edit'] == '1':  # Edit existing object?

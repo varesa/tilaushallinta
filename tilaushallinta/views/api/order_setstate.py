@@ -8,6 +8,8 @@
 from pyramid.view import view_config
 from pyramid.response import Response
 
+from sqlalchemy import select
+
 from tilaushallinta.models import DBSession
 from tilaushallinta.models import Tilaus
 from tilaushallinta.models.huoltosopimus import Huoltosopimus
@@ -18,7 +20,7 @@ def view_order_setstate(request):
     order_id = request.matchdict['id']
     newstate = request.POST['newstate']
 
-    order = DBSession.query(Tilaus).filter_by(id=order_id).first()
+    order = DBSession.scalars(select(Tilaus).filter_by(id=order_id)).first()
     order.tila = newstate
 
     return Response('OK')

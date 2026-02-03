@@ -7,6 +7,8 @@
 
 import datetime
 
+from sqlalchemy import select
+
 from tilaushallinta import DBSession
 from tilaushallinta.models import Laite
 from tilaushallinta.views.shared.form_item_lists import save_changes
@@ -32,7 +34,7 @@ def device_new(job, device_dict):
 
 
 def device_modify(job, device_dict):
-    laite = DBSession.query(Laite).filter_by(id=device_dict['id']).first()
+    laite = DBSession.scalars(select(Laite).filter_by(id=device_dict['id'])).first()
     laite.nimi = device_dict['nimi']
     laite.tyyppitiedot = device_dict['tyyppitiedot']
     laite.maara = string_to_float_or_zero(device_dict['maara'])

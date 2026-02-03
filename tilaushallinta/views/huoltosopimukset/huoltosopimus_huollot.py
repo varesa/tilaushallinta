@@ -10,6 +10,8 @@ from operator import itemgetter
 
 from pyramid.view import view_config
 
+from sqlalchemy import select
+
 from tilaushallinta.models import DBSession
 from tilaushallinta.models import Huolto
 from tilaushallinta.models.huoltosopimus import Huoltosopimus
@@ -81,7 +83,7 @@ def get_status(contract, type):
 def view_huollot_list(request):
     huollot_tulevat = []
 
-    for contract in DBSession.query(Huoltosopimus).all():
+    for contract in DBSession.scalars(select(Huoltosopimus)).all():
         if contract.tyyppi_ke:
             status, date = get_status(contract, Huolto.TYYPPI_KE)
             if status == STATUS_CLOSE:
@@ -110,9 +112,9 @@ def view_huollot_list(request):
     huollot_tulevat = sorted(huollot_tulevat, key=itemgetter("date"))
 
 
-    huollot_auki = DBSession.query(Huolto)\
-        .filter(Huolto.tila != Huolto.TILA_VALMIS).order_by(Huolto.date.desc()).all()
-    huollot_valmiit = DBSession.query(Huolto)\
-        .filter(Huolto.tila == Huolto.TILA_VALMIS).order_by(Huolto.date.desc()).all()
+    huollot_auki = DBSession.scalars(
+        select(Huolto).where(Huolto.tila != Huolto.TILA_VALMIS).order_by(Huolto.date.desc())).all()
+    huollot_valmiit = DBSession.scalars(
+        select(Huolto).where(Huolto.tila == Huolto.TILA_VALMIS).order_by(Huolto.date.desc())).all()
 
     return {"huollot_tulevat": huollot_tulevat, "huollot_auki": huollot_auki, "huollot_valmiit": huollot_valmiit}

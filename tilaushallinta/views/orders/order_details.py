@@ -9,6 +9,8 @@ import datetime
 
 from pyramid.view import view_config
 
+from sqlalchemy import select
+
 from tilaushallinta.models import DBSession
 from tilaushallinta.models import Paivaraportti
 from tilaushallinta.models import Tilaus
@@ -30,7 +32,7 @@ def update_perustiedot(request):
     update_kohde(request.POST)
 
     tilaus_id = request.matchdict['id']
-    tilaus = DBSession.query(Tilaus).filter_by(id=tilaus_id).first()
+    tilaus = DBSession.scalars(select(Tilaus).filter_by(id=tilaus_id)).first()
 
     tilaus.muut_yhteysh = request.POST['muut_yhteysh']
     tilaus.tyo = request.POST['tyo']
@@ -79,7 +81,7 @@ def raportti_modify_from_dict(raportti_id, raportti_dict):
     :type raportti_dict: dict
     :rtype: None
     """
-    raportti = DBSession.query(Paivaraportti).filter_by(id=raportti_id).first()
+    raportti = DBSession.scalars(select(Paivaraportti).filter_by(id=raportti_id)).first()
     raportti.teksti = raportti_dict['teksti']
     raportti.hintaluokka = string_to_int_or_zero(raportti_dict['hintaluokka'])
     raportti.matkat = string_to_float_or_zero(raportti_dict['matkat'])
@@ -107,7 +109,7 @@ def save_paivaraportit(request, tilaus):
 @view_config(route_name='order_details', renderer='tilaushallinta.templates:orders/order_details.pt')
 def view_order_details(request):
     order_id = request.matchdict['id']
-    tilaus = DBSession.query(Tilaus).filter_by(id=order_id).first()
+    tilaus = DBSession.scalars(select(Tilaus).filter_by(id=order_id)).first()
 
     if 'data' in request.POST.keys():
 

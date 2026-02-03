@@ -9,6 +9,8 @@ from pyramid.view import view_config
 from pyramid.response import Response
 from pyramid.httpexceptions import HTTPFound
 
+from sqlalchemy import select
+
 from ..models import DBSession, User
 from datetime import datetime
 
@@ -32,7 +34,7 @@ def change_password(user, newpassword):
 @view_config(route_name='user_profile', renderer='tilaushallinta.templates:user_profile.pt')
 def view_admin_users(request):
     email = request.authenticated_userid
-    user = DBSession.query(User).filter_by(email=email).first()
+    user = DBSession.scalars(select(User).filter_by(email=email)).first()
 
     if 'data' in request.POST.keys():
         if request.POST['data'] == 'user_info':

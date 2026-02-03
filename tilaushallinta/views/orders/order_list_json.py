@@ -9,6 +9,8 @@
 from pyramid.view import view_config
 from pyramid.response import Response
 
+from sqlalchemy import select
+
 from tilaushallinta.models import DBSession
 from tilaushallinta.models import Tilaus
 
@@ -18,7 +20,7 @@ from tilaushallinta.utils import CustomJSONEncoder
 
 @view_config(route_name='order_list_json')
 def view_orders_list_json(request):
-    orders = DBSession.query(Tilaus).all()
+    orders = DBSession.scalars(select(Tilaus)).all()
 
     result = json.dumps(orders, cls=CustomJSONEncoder)
 

@@ -9,6 +9,8 @@ import datetime
 
 from pyramid.view import view_config
 
+from sqlalchemy import select
+
 from tilaushallinta.models import DBSession
 from tilaushallinta.models import Huolto
 from tilaushallinta.views.huoltosopimukset.huolto_details_laitteet import save_devices
@@ -27,7 +29,7 @@ def compare_sets(sets):
 @view_config(route_name='huolto_details', renderer='tilaushallinta.templates:huoltosopimus/huolto_details.pt')
 def view_huolto_details(request):
     huolto_id = request.matchdict['huolto']
-    huolto = DBSession.query(Huolto).filter_by(id=huolto_id).first()
+    huolto = DBSession.scalars(select(Huolto).filter_by(id=huolto_id)).first()
 
     if 'data' in request.POST.keys():
         ###########################################

@@ -9,6 +9,8 @@ import logging
 from pyramid.view import view_config, forbidden_view_config
 from pyramid.security import remember, forget
 from pyramid.httpexceptions import HTTPFound
+from sqlalchemy import select
+
 from ..models import DBSession, User
 
 log = logging.getLogger(__name__)
@@ -54,7 +56,7 @@ def view_login(request):
             errors.append(err_no_password)
 
         if not errors:
-            user = DBSession.query(User).filter_by(email=email).first()
+            user = DBSession.scalars(select(User).filter_by(email=email)).first()
             if user and user.verify_password(password):
                 headers = remember(request, email)
                 return HTTPFound(location=next_url, headers=headers)

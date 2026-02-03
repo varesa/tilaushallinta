@@ -6,6 +6,8 @@
 
 from pyramid.view import view_config
 
+from sqlalchemy import select
+
 from tilaushallinta.models import Tilaus, Hintaluokka
 
 from ..common import DBSession
@@ -25,7 +27,7 @@ def get_quantities(raportit, hintaluokka):
 
 def get_totals(raportit, hintaluokka_no):
     totals = {'tunnit': 0.0, 'matkat': 0.0, 'muut': 0.0}
-    hintaluokka = DBSession.query(Hintaluokka).filter_by(hintaluokka=hintaluokka_no).first()
+    hintaluokka = DBSession.scalars(select(Hintaluokka).filter_by(hintaluokka=hintaluokka_no)).first()
     for raportti in raportit:
         if raportti.hintaluokka == hintaluokka_no:
             totals['tunnit'] += raportti.tunnit * hintaluokka.tunnit
@@ -46,7 +48,7 @@ def view_order_summary_priceless(request):
 
 def summary(request, show_prices):
     tilaus_id = request.matchdict['id']
-    tilaus = DBSession.query(Tilaus).filter_by(id=tilaus_id).first()
+    tilaus = DBSession.scalars(select(Tilaus).filter_by(id=tilaus_id)).first()
 
     if len(tilaus.paivaraportit) == 0:
         date_start = None

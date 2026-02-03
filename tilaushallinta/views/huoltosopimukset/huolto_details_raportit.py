@@ -6,6 +6,8 @@
 #
 
 import datetime
+from sqlalchemy import select
+
 from tilaushallinta.models import Huoltoraportti
 from tilaushallinta import DBSession
 
@@ -50,7 +52,7 @@ def raportti_modify_from_dict(raportti_id, raportti_dict):
     :type raportti_dict: dict
     :rtype: None
     """
-    raportti = DBSession.query(Huoltoraportti).filter_by(id=raportti_id).first()
+    raportti = DBSession.scalars(select(Huoltoraportti).filter_by(id=raportti_id)).first()
     raportti.teksti = raportti_dict['teksti']
 
     if 'kt' in raportti_dict:

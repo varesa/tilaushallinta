@@ -9,6 +9,8 @@ from pyramid.view import view_config
 from pyramid.response import Response
 from tilaushallinta.models.huolto import Huolto
 
+from sqlalchemy import select
+
 from tilaushallinta.models import DBSession
 from tilaushallinta.models import Tilaus
 from tilaushallinta.models.huoltosopimus import Huoltosopimus
@@ -19,7 +21,7 @@ def view_huoltosopimus_setstate(request):
     sopimus_id = request.matchdict['id']
     newstate = request.POST['newstate']
 
-    sopimus = DBSession.query(Huoltosopimus).filter_by(id=sopimus_id).first()
+    sopimus = DBSession.scalars(select(Huoltosopimus).filter_by(id=sopimus_id)).first()
     sopimus.tila = newstate
 
     return Response('OK')
@@ -30,7 +32,7 @@ def view_huoltos_setstate(request):
     huolto_id = request.matchdict['id']
     newstate = request.POST['newstate']
 
-    sopimus = DBSession.query(Huolto).filter_by(id=huolto_id).first()
+    sopimus = DBSession.scalars(select(Huolto).filter_by(id=huolto_id)).first()
     sopimus.tila = newstate
 
     return Response('OK')

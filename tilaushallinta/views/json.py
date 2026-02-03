@@ -7,12 +7,14 @@
 
 from pyramid.view import view_config
 
+from sqlalchemy import select
+
 from ..models import DBSession, Tilaaja, Kohde
 
 
 @view_config(route_name='json_tilaajat', renderer='json')
 def view_json_tilaajat(request):
-    tilaajat = DBSession.query(Tilaaja).all()
+    tilaajat = DBSession.scalars(select(Tilaaja)).all()
     tilaajat_list = []
 
     for tilaaja in tilaajat:
@@ -28,13 +30,13 @@ def view_json_tilaajat(request):
 def view_json_kohteet(request):
     kohteet = []
     if 'tilaaja_id' in request.GET.keys():
-        tilaaja = DBSession.query(Tilaaja).filter_by(id=int(request.GET['tilaaja_id'])).first()
+        tilaaja = DBSession.scalars(select(Tilaaja).filter_by(id=int(request.GET['tilaaja_id']))).first()
 
         for tilaus in tilaaja.tilaukset:
             if tilaus.kohde not in kohteet:
                 kohteet.append(tilaus.kohde)
     else:
-        kohteet = DBSession.query(Kohde).all()
+        kohteet = DBSession.scalars(select(Kohde)).all()
 
     kohteet_list = []
     for kohde in kohteet:

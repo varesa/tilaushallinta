@@ -10,6 +10,8 @@ from pyramid.view import view_config
 from pyramid.response import Response
 from pyramid.httpexceptions import HTTPFound
 
+from sqlalchemy import select
+
 from tilaushallinta.models import DBSession
 from tilaushallinta.models import Tilaus, User
 from tilaushallinta.views.misc.tilaaja_kohde import get_tilaaja_from_r, get_kohde_from_r
@@ -24,7 +26,7 @@ def view_order_new(request):
     """
 
     userid = request.authenticated_userid
-    user = DBSession.query(User).filter_by(email=userid).first()
+    user = DBSession.scalars(select(User).filter_by(email=userid)).first()
 
     mandatory = False if user.admin else True
 

@@ -10,6 +10,8 @@ import datetime
 from pyramid.view import view_config
 from pyramid.httpexceptions import HTTPFound
 
+from sqlalchemy import select
+
 from tilaushallinta.models import DBSession, Huoltosopimus, Huolto, HuoltoHintaluokka
 from tilaushallinta.models.laiteluettelo import Laiteluettelo, Laite
 
@@ -17,7 +19,7 @@ from tilaushallinta.models.laiteluettelo import Laiteluettelo, Laite
 @view_config(route_name='huolto_new')
 def view_huolto_new(request):
     contract_id = request.matchdict['contract']
-    contract = DBSession.query(Huoltosopimus).filter_by(id=contract_id).first()
+    contract = DBSession.scalars(select(Huoltosopimus).filter_by(id=contract_id)).first()
     """:type contract: Huoltosopimus"""
 
     maintenance_type = request.matchdict['type']
@@ -29,19 +31,19 @@ def view_huolto_new(request):
 
     laiteluettelo = Laiteluettelo(date=datetime.datetime.now(),
                                   huoltosopimus=contract)
-    huolto_last = DBSession.query(Huolto).filter_by(huoltosopimus=contract).order_by(Huolto.date.desc()).first()
+    huolto_last = DBSession.scalars(select(Huolto).filter_by(huoltosopimus=contract).order_by(Huolto.date.desc())).first()
     if huolto_last:
         for laite in huolto_last.laiteluettelo.laitteet:
             laiteluettelo.laitteet.append(Laite(date=laite.date, nimi=laite.nimi, tyyppitiedot=laite.tyyppitiedot,
                                                 valmistusvuosi=laite.valmistusvuosi, maara=laite.maara,
                                                 tyyppi=laite.tyyppi))
 
-    hintaluokka = DBSession.query(HuoltoHintaluokka).filter_by(hintaluokka=1).first()
+    hintaluokka = DBSession.scalars(select(HuoltoHintaluokka).filter_by(hintaluokka=1)).first()
 
     huolto = Huolto(date=datetime.datetime.now(),
                     tila=Huolto.TILA_UUSI, tyyppi=maintenance_type, tyyppi_muu_selite=msg,
                     hintaluokka=hintaluokka, huoltosopimus=contract, laiteluettelo=laiteluettelo)
-    huolto_id = DBSession.query(Huolto).order_by(Huolto.id.desc()).first().id
+    huolto_id = DBSession.scalars(select(Huolto).order_by(Huolto.id.desc())).first().id
 
     contract.advance_date(maintenance_type)
 

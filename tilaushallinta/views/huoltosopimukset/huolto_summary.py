@@ -7,13 +7,15 @@
 
 from pyramid.view import view_config
 
+from sqlalchemy import select
+
 from tilaushallinta.models import DBSession, Huolto, LisatoimenpideHintaluokka
 
 
 def get_toimenpiteet_total(raportit):
     total = 0.0
 
-    hintaluokat_list = DBSession.query(LisatoimenpideHintaluokka).all()
+    hintaluokat_list = DBSession.scalars(select(LisatoimenpideHintaluokka)).all()
     hintaluokat_dict = {}
     for hl in hintaluokat_list:
         hintaluokat_dict[hl.hintaluokka] = hl
@@ -38,7 +40,7 @@ def view_huolto_summary_priceless(request):
 
 def huolto_summary(request, show_prices):
     huolto_id = request.matchdict['huolto']
-    huolto = DBSession.query(Huolto).filter_by(id=huolto_id).first()
+    huolto = DBSession.scalars(select(Huolto).filter_by(id=huolto_id)).first()
 
     if len(huolto.huoltoraportit) == 0:
         date_start = None
@@ -62,7 +64,7 @@ def huolto_summary(request, show_prices):
 
     grand_total = huolto_total + toimenpiteet_total
 
-    hintaluokat = DBSession.query(LisatoimenpideHintaluokka).all()
+    hintaluokat = DBSession.scalars(select(LisatoimenpideHintaluokka)).all()
     hl_keyed = {}
     for hl in hintaluokat:
         hl_keyed[hl.hintaluokka] = hl

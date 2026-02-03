@@ -7,6 +7,8 @@
 
 import datetime
 
+from sqlalchemy import select
+
 from tilaushallinta import DBSession
 from tilaushallinta.models import Lisatoimenpide
 from tilaushallinta.views.shared.utils import string_to_int_or_zero, string_to_float_or_zero
@@ -54,7 +56,7 @@ def toimenpide_modify_from_dict(toimenpide_id, toimenpide_dict):
     :type toimenpide_dict: dict
     :rtype: None
     """
-    toimenpide = DBSession.query(Lisatoimenpide).filter_by(id=toimenpide_id).first()
+    toimenpide = DBSession.scalars(select(Lisatoimenpide).filter_by(id=toimenpide_id)).first()
     toimenpide.teksti = toimenpide_dict['teksti']
     toimenpide.hintaluokka = string_to_int_or_zero(toimenpide_dict['hintaluokka'])
     toimenpide.matkat = string_to_float_or_zero(toimenpide_dict['matkat'])

@@ -7,6 +7,8 @@
 from pyramid.events import subscriber
 from pyramid.events import BeforeRender
 
+from sqlalchemy import select
+
 from tilaushallinta.models import DBSession, User
 
 
@@ -15,7 +17,7 @@ def add_login_status(event):
     userid = event['request'].authenticated_userid
     if userid:
         event['session_logged_in'] = True
-        event['session_user'] = DBSession.query(User).filter_by(email=userid).first()
+        event['session_user'] = DBSession.scalars(select(User).filter_by(email=userid)).first()
     else:
         event['session_logged_in'] = False
         event['session_user'] = None

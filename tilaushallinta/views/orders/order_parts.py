@@ -8,6 +8,8 @@
 
 import datetime
 
+from sqlalchemy import select
+
 from tilaushallinta.models import DBSession, Tavara
 from tilaushallinta.views.shared.form_item_lists import save_changes
 from tilaushallinta.views.shared.utils import string_to_float_or_value, string_to_float_or_zero
@@ -32,7 +34,7 @@ def part_create(order, part_dict):
 
 
 def part_modify(order, part_dict):
-    part = DBSession.query(Tavara).filter_by(id=part_dict['id']).first()
+    part = DBSession.scalars(select(Tavara).filter_by(id=part_dict['id'])).first()
     part.koodi = part_dict['koodi']
     part.nimi = part_dict['nimi']
     part.maara = string_to_float_or_zero(part_dict['maara'])

@@ -7,6 +7,8 @@
 from pyramid.view import view_config
 from pyramid.response import Response
 
+from sqlalchemy import select
+
 from tilaushallinta.models import DBSession, Tilaaja, Kohde
 
 
@@ -18,7 +20,7 @@ def view_update_tilaaja(request):
     if id != vals['tilaaja_id']:
         return Response("Error: id mismatch")
 
-    tilaaja = DBSession.query(Tilaaja).filter_by(id=id).first()
+    tilaaja = DBSession.scalars(select(Tilaaja).filter_by(id=id)).first()
 
     tilaaja.nimi = vals['tilaaja_nimi']
     tilaaja.yritys = vals['tilaaja_yritys']
@@ -40,7 +42,7 @@ def view_update_kohde(request):
     if id != vals['kohde_id']:
         return Response("Error: id mismatch")
 
-    kohde = DBSession.query(Kohde).filter_by(id=id).first()
+    kohde = DBSession.scalars(select(Kohde).filter_by(id=id)).first()
 
     kohde.nimi = vals['kohde_nimi']
     kohde.yritys = vals['kohde_yritys']

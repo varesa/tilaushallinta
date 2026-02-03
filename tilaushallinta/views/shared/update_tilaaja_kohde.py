@@ -5,12 +5,14 @@
 # Copyright Esa Varemo 2014-2016
 #
 
+from sqlalchemy import select
+
 from tilaushallinta.models import DBSession, Tilaaja, Kohde
 
 
 def update_tilaaja(post_data):
     tilaaja_id = post_data['tilaaja_id']
-    tilaaja = DBSession.query(Tilaaja).filter_by(id=tilaaja_id).first()
+    tilaaja = DBSession.scalars(select(Tilaaja).filter_by(id=tilaaja_id)).first()
 
     tilaaja.nimi = post_data['tilaaja_nimi']
     tilaaja.yritys = post_data['tilaaja_yritys']
@@ -24,7 +26,7 @@ def update_tilaaja(post_data):
 
 def update_kohde(post_data):
     kohde_id = post_data['kohde_id']
-    kohde = DBSession.query(Kohde).filter_by(id=kohde_id).first()
+    kohde = DBSession.scalars(select(Kohde).filter_by(id=kohde_id)).first()
 
     kohde.nimi = post_data['kohde_nimi']
     kohde.yritys = post_data['kohde_yritys']

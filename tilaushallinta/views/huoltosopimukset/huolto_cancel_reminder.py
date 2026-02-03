@@ -8,13 +8,15 @@
 from pyramid.view import view_config
 from pyramid.httpexceptions import HTTPFound
 
+from sqlalchemy import select
+
 from tilaushallinta.models import DBSession, Huoltosopimus, Huolto
 
 
 @view_config(route_name='huolto_cancel_reminder')
 def view_huolto_cancel_reminder(request):
     contract_id = request.matchdict['contract']
-    contract = DBSession.query(Huoltosopimus).filter_by(id=contract_id).first()
+    contract = DBSession.scalars(select(Huoltosopimus).filter_by(id=contract_id)).first()
     """:type contract: Huoltosopimus"""
 
     maintenance_type = request.matchdict['type']
