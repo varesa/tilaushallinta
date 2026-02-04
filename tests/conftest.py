@@ -81,8 +81,6 @@ def dbsession(engine, tables):
 
     # Configure the global DBSession to use our test connection
     DBSession.configure(bind=connection)
-    # Also bind the versioning_manager's metadata for Continuum
-    versioning_manager.metadata.bind = connection
 
     yield DBSession
 
@@ -131,7 +129,6 @@ def testapp(engine, tables, tmp_path):
 
         # Override DBSession to use the test engine after app creation
         DBSession.configure(bind=engine)
-        versioning_manager.metadata.bind = engine
 
     finally:
         os.chdir(original_cwd)

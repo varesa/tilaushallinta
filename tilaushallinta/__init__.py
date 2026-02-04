@@ -34,7 +34,6 @@ def main(global_config, **settings):
 
     engine = engine_from_config(settings, 'sqlalchemy.', pool_recycle=600)
     DBSession.configure(bind=engine)
-    Base.metadata.bind = engine
 
     try:
         with open('auth_token') as token_file:
